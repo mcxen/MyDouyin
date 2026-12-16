@@ -1,0 +1,54 @@
+name: iOS Unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/ios-unsigned-ipa.yml"
+      - "ios/**"
+      - "cmd/ioscore/**"
+      - "internal/**"
+      - "scripts/build-ios-core.sh"
+      - "scripts/build-ios-ipa.sh"
+      - "go.mod"
+      - "go.sum"
+      - "mobile-version.txt"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-unsigned-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build unsigned iOS IPA
+    runs-on: macos-15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Show Apple toolchain
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Build unsigned IPA
+        run: |
+          version="$(tr -d '[:space:]' < mobile-version.txt)"
+          ./scripts/build-ios-ipa.sh --version "$version" --out "$RUNNER_TEMP/ios-ipa"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mydouyin-ios-${{ github.run_number }}-unsigned
+          path: ${{ runner.temp }}/ios-ipa/*.ipa
+          if-no-files-found: error
+          retention-days: 14
