@@ -101,6 +101,7 @@ xcodebuild \
   -project "$ROOT/ios/MyDouyin.xcodeproj" \
   -scheme MyDouyin \
   -sdk iphoneos \
+  -destination "generic/platform=iOS" \
   -configuration Release \
   -derivedDataPath "$derived" \
   "MARKETING_VERSION=$VERSION" \
